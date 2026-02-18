@@ -8,27 +8,48 @@ if [ $? -ne 0 ]; then
 fi
 
 # Run the program with sample input
-# Input: Name=Juan Perez, Hours=40, Rate=10, Discount=10
-echo -e "Juan Perez\n40\n10\n10" | java -cp src BoletaPago > output.txt
+# Order: Nombre, Edad, Anio, ID, Telefono, Tarifa, Horas, Seguro, Genero
+# Input: Juan Perez, 30, 2020, 101, 9876543210, 20.5, 40, true, M
+echo -e "Juan Perez\n30\n2020\n101\n9876543210\n20.5\n40\ntrue\nM" | java -cp src BoletaPago > output.txt
 
 # Verify the output
 echo "Verifying output..."
-if grep -q "Subtotal: 400,00" output.txt && grep -q "Total a Pagar: 360,00" output.txt; then
-  echo "Test passed!"
-  cat output.txt
-  rm output.txt
-  exit 0
-elif grep -q "Subtotal: 400.00" output.txt && grep -q "Total a Pagar: 360.00" output.txt; then
-  echo "Test passed!"
-  cat output.txt
+cat output.txt
+
+# Check for specific strings
+FAILED=0
+
+if ! grep -q "Nombre: JUAN PEREZ" output.txt; then
+  echo "FAIL: Expected 'Nombre: JUAN PEREZ'"
+  FAILED=1
+fi
+
+if ! grep -q "ID: 101" output.txt; then
+  echo "FAIL: Expected 'ID: 101'"
+  FAILED=1
+fi
+
+if ! grep -qE "Subtotal: 820[.,]00" output.txt; then
+  echo "FAIL: Expected 'Subtotal: 820.00' or '820,00'"
+  FAILED=1
+fi
+
+if ! grep -qE "Total a Pagar: 697[.,]00" output.txt; then
+  echo "FAIL: Expected 'Total a Pagar: 697.00' or '697,00'"
+  FAILED=1
+fi
+
+if ! grep -q "Genero: m" output.txt; then
+  echo "FAIL: Expected 'Genero: m'"
+  FAILED=1
+fi
+
+if [ $FAILED -eq 0 ]; then
+  echo "All tests passed!"
   rm output.txt
   exit 0
 else
-  echo "Test failed!"
-  echo "Expected Subtotal: 400.00 or 400,00"
-  echo "Expected Total: 360.00 or 360,00"
-  echo "Actual Output:"
-  cat output.txt
+  echo "Some tests failed."
   rm output.txt
   exit 1
 fi
